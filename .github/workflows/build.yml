@@ -11,6 +11,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
       - name: Prepare compile-time RAGE Plugin Hook stub
         shell: powershell
         run: |
@@ -24,6 +25,7 @@ jobs:
           RAGE_PLUGIN_HOOK_DIR: ${{ github.workspace }}\build\rph-stub
         run: |
           msbuild src\GrammarPoliceAI\GrammarPoliceAI.csproj /m /t:Rebuild /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Upload compile-check assembly
         uses: actions/upload-artifact@v4
         with:
