@@ -7,7 +7,6 @@ using GrammarPoliceAI.Core;
 
 namespace GrammarPoliceAI.Services
 {
-    // Gemini interpreta la transcripción; no controla directamente el juego.
     public sealed class GeminiClient : IDisposable
     {
         private readonly HttpClient _http = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
@@ -17,7 +16,7 @@ namespace GrammarPoliceAI.Services
 
         public async Task<DispatchIntent> InterpretAsync(string transcript)
         {
-            string prompt = "Eres despachador policial de roleplay para GTA V LSPDFR. Interpreta español y devuelve exclusivamente JSON con intent, unit, code y message. intent solo puede ser STATUS_REQUEST, REQUEST_BACKUP, CANCEL_BACKUP, PLATE_LOOKUP, ACCEPT_CALLOUT o UNKNOWN. No inventes datos. Frase: " + transcript;
+            string prompt = "Eres despachador policial de roleplay para GTA V LSPDFR. Entiende español natural, variantes colombianas y frases informales. Devuelve exclusivamente JSON válido con intent, unit, code y message. intent solo puede ser STATUS_REQUEST, REQUEST_BACKUP, CANCEL_BACKUP, PLATE_LOOKUP, ACCEPT_CALLOUT o UNKNOWN. Para REQUEST_BACKUP, unit debe ser LocalPatrol, StatePatrol, LocalFemalePatrol, LocalSWAT, LocalK9Patrol, Ambulance, FireDepartment, AnimalControl, Panic, Group, Transport, Tow o FelonyStop. Si pide policía/refuerzos sin especificar usa LocalPatrol. SWAT/GOES=LocalSWAT; K9/perro/canino=LocalK9Patrol; ambulancia/médicos/EMS=Ambulance; bomberos/incendio=FireDepartment; estatal=StatePatrol; grúa=Tow; traslado de detenido=Transport; pánico/emergencia/oficial caído=Panic; grupo de apoyo=Group. code solo Code1, Code2 o Code3; por defecto Code3. CANCEL_BACKUP cuando ordene cancelar o retirar refuerzos. No inventes matrículas ni resultados. Frase: " + transcript;
             var body = new { contents = new[] { new { parts = new[] { new { text = prompt } } } }, generationConfig = new { temperature = 0.1, maxOutputTokens = 180, responseMimeType = "application/json" } };
             string url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + Uri.EscapeDataString(_apiKey);
             using (var content = new StringContent(_json.Serialize(body), Encoding.UTF8, "application/json"))
