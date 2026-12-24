@@ -2,7 +2,7 @@
 
 Plugin original para **GTA V Legacy + LSPDFR + RAGE Plugin Hook**. Replica el flujo de uso de GrammarPolice: radio de patrulla, pulsar-para-hablar, reconocimiento de voz y comunicación con despacho. Gemini se utiliza como intérprete opcional de frases en español.
 
-> **Estado: primera base funcional de radio/PTT en desarrollo.** No es todavía un reemplazo completo de Grammar Police. Los refuerzos todavía no se envían a Policing Redefined: su interfaz debe verificarse contra la versión instalada antes de conectar acciones reales.
+> **Estado: prototipo inicial de radio/PTT. Aún no se ha compilado ni probado dentro de GTA V; no lo instales como reemplazo final todavía.** No es todavía un reemplazo completo de Grammar Police. Los refuerzos todavía no se envían a Policing Redefined: su interfaz debe verificarse contra la versión instalada antes de conectar acciones reales.
 
 ## Incluye en esta etapa
 - Plugin cargado por RAGE Plugin Hook.
