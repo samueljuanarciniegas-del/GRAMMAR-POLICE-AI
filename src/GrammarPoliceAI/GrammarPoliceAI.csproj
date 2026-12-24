@@ -15,7 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="PluginEntry.cs"/><Compile Include="Core\DispatchIntent.cs"/><Compile Include="Core\IntentValidator.cs"/>
-    <Compile Include="Services\GeminiClient.cs"/><Compile Include="Services\VoiceRadio.cs"/><Compile Include="Services\CommandRouter.cs"/>
+    <Compile Include="Services\GeminiClient.cs"/><Compile Include="Services\VoiceRadio.cs"/><Compile Include="Services\CommandRouter.cs"/><Compile Include="Services\PolicingRedefinedAdapter.cs"/>
     <Compile Include="Properties\AssemblyInfo.cs"/>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>
