@@ -28,7 +28,9 @@ foreach ($type in ($types | Where-Object {
         $parameters = @($method.GetParameters() | ForEach-Object {
             "$($_.ParameterType.FullName) $($_.Name)"
         }) -join ", "
-        $lines.Add("  $($method.IsStatic ? 'static ' : '')$($method.ReturnType.FullName) $($method.Name)($parameters)")
+        $staticLabel = ""
+        if ($method.IsStatic) { $staticLabel = "static " }
+        $lines.Add("  $staticLabel$($method.ReturnType.FullName) $($method.Name)($parameters)")
     }
     foreach ($property in ($type.GetProperties($flags) | Sort-Object Name)) {
         $lines.Add("  PROPERTY $($property.PropertyType.FullName) $($property.Name)")
