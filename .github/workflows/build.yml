@@ -12,23 +12,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: microsoft/setup-msbuild@v2
-      - name: Prepare compile-time RAGE Plugin Hook stub
+      - name: Restore official RAGE Plugin Hook SDK
         shell: powershell
         run: |
-          New-Item -ItemType Directory -Force build\rph-stub | Out-Null
-          $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          & $csc /nologo /target:library /out:build\rph-stub\RagePluginHook.dll build\RagePluginHook.Stubs.cs
+          nuget install RagePluginHook -Version 1.124.0 -OutputDirectory packages -NonInteractive
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Compile x64 Release
+          $rph = Get-ChildItem packages -Recurse -Filter RagePluginHook.dll | Select-Object -First 1
+          if (-not $rph) { throw "RagePluginHook.dll was not found in the official SDK package." }
+          "RAGE_PLUGIN_HOOK_DIR=$($rph.Directory.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Compile x64 Release against official SDK
         shell: powershell
-        env:
-          RAGE_PLUGIN_HOOK_DIR: ${{ github.workspace }}\build\rph-stub
         run: |
           msbuild src\GrammarPoliceAI\GrammarPoliceAI.csproj /m /t:Rebuild /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Upload compile-check assembly
+      - name: Upload plugin assembly
         uses: actions/upload-artifact@v4
         with:
-          name: GrammarPoliceAI-compile-check
+          name: GrammarPoliceAI-x64
           path: src/GrammarPoliceAI/bin/Release/GrammarPoliceAI.dll
           if-no-files-found: error
