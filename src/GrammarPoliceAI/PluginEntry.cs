@@ -1,8 +1,7 @@
 using System;
 using System.IO;
-using System.Threading;
-using Rage;
 using GrammarPoliceAI.Services;
+using Rage;
 
 namespace GrammarPoliceAI
 {
@@ -22,10 +21,11 @@ namespace GrammarPoliceAI
                     File.WriteAllText(settings, "# Gemini key se lee desde GEMINI_API_KEY\r\nLanguage=es-ES\r\nPushToTalkKey=RCONTROL\r\nSpeakResponses=true\r\n");
                 string key = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
                 if (!string.IsNullOrWhiteSpace(key)) _gemini = new GeminiClient(key);
-                _radio = new VoiceRadio("es-ES", "RCONTROL", _gemini, new CommandRouter(_gemini));
+                var pr = new PolicingRedefinedAdapter();
+                _radio = new VoiceRadio("es-ES", "RCONTROL", _gemini, new CommandRouter(_gemini, pr));
                 _radio.Start();
                 Game.DisplayNotification("~b~Grammar Police AI~s~ cargado. Mantén CTRL DERECHO para transmitir.");
-                Game.LogTrivial("[GrammarPoliceAI] Radio PTT inicializada.");
+                Game.LogTrivial("[GrammarPoliceAI] Radio PTT inicializada. Adaptador de Policing Redefined activado.");
             }
             catch (Exception ex)
             {
