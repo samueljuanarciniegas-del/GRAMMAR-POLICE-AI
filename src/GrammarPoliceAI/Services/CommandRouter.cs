@@ -18,8 +18,7 @@ namespace GrammarPoliceAI.Services
                 return "10-4. Copiado, unidad.";
             if (local.Contains("estado") || local.Contains("cómo me encuentro"))
                 return "Unidad en servicio. Radio operativa.";
-            if (_gemini == null) return "Configura GEMINI_API_KEY para interpretar órdenes en lenguaje natural.";
-
+            if (_gemini == null) return "Falta la API de Gemini. Abre Plugins\\GrammarPoliceAI\\settings.ini y pega tu clave en ApiKey.";
             DispatchIntent intent = await _gemini.InterpretAsync(transcript).ConfigureAwait(false);
             if (!IntentValidator.IsAllowed(intent)) return "No pude interpretar la comunicación. Repite el mensaje.";
             switch (intent.Intent.ToUpperInvariant())
