@@ -1,21 +1,43 @@
+using System;
+using System.IO;
+using System.Threading;
 using Rage;
+using GrammarPoliceAI.Services;
 
 namespace GrammarPoliceAI
 {
     public static class PluginEntry
     {
+        private static VoiceRadio _radio;
+        private static GeminiClient _gemini;
+
         public static void Main()
         {
-            Game.LogTrivial("[GrammarPoliceAI] Plugin cargado. Proyecto en fase inicial.");
-            Game.DisplayNotification("~b~Grammar Police AI~s~: plugin cargado.");
-            GameFiber.StartNew(delegate
+            try
             {
-                while (true) GameFiber.Sleep(1000);
-            }, "GrammarPoliceAI.Main");
+                string folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Plugins", "GrammarPoliceAI");
+                Directory.CreateDirectory(folder);
+                string settings = Path.Combine(folder, "settings.ini");
+                if (!File.Exists(settings))
+                    File.WriteAllText(settings, "# Gemini key se lee desde GEMINI_API_KEY\r\nLanguage=es-ES\r\nPushToTalkKey=RCONTROL\r\nSpeakResponses=true\r\n");
+                string key = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
+                if (!string.IsNullOrWhiteSpace(key)) _gemini = new GeminiClient(key);
+                _radio = new VoiceRadio("es-ES", "RCONTROL", _gemini, new CommandRouter(_gemini));
+                _radio.Start();
+                Game.DisplayNotification("~b~Grammar Police AI~s~ cargado. Mantén CTRL DERECHO para transmitir.");
+                Game.LogTrivial("[GrammarPoliceAI] Radio PTT inicializada.");
+            }
+            catch (Exception ex)
+            {
+                Game.LogTrivial("[GrammarPoliceAI] Error al iniciar: " + ex);
+                Game.DisplayNotification("~r~Grammar Police AI~s~: no se pudo iniciar el reconocimiento de voz.");
+            }
         }
 
         public static void Finally()
         {
+            if (_radio != null) _radio.Dispose();
+            if (_gemini != null) _gemini.Dispose();
             Game.LogTrivial("[GrammarPoliceAI] Plugin detenido.");
         }
     }
