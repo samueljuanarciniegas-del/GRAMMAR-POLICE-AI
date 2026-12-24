@@ -36,3 +36,19 @@ El plugin crea Plugins/GrammarPoliceAI/settings.ini en el primer inicio. La tecl
 - Pruebas de carga, compatibilidad y compilación con tu instalación real de RPH.
 
 No copia código ni recursos propietarios de GrammarPolice. Es una implementación independiente basada en comportamientos documentados y APIs públicas.
+
+
+## Inspeccionar tu versión de Policing Redefined
+
+Para obtener las firmas exactas de la API de la DLL instalada:
+
+1. Descarga el repositorio y extrae el ZIP.
+2. Ejecuta `tools/InspectPolicingRedefined.bat`.
+3. Cuando lo pida, arrastra `PolicingRedefined.dll` a la ventana y pulsa Enter.
+4. Envíame el archivo `tools/PolicingRedefined-API.txt` que se genera.
+
+El informe solo lee los nombres y firmas públicas de la DLL; no modifica el juego ni el plugin.
+
+## Validación automática
+
+GitHub Actions ejecuta una compilación de comprobación en Windows usando una referencia simulada de RAGE Plugin Hook. Esto valida la sintaxis y las referencias usadas por el código, pero **no sustituye** la compilación final contra tu `RagePluginHook.dll` ni una prueba dentro de GTA V.
