@@ -1,0 +1,32 @@
+name: Build GrammarPoliceAI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  compile:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare compile-time RAGE Plugin Hook stub
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force build\rph-stub | Out-Null
+          $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:library /out:build\rph-stub\RagePluginHook.dll build\RagePluginHook.Stubs.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile x64 Release
+        shell: powershell
+        env:
+          RAGE_PLUGIN_HOOK_DIR: ${{ github.workspace }}\build\rph-stub
+        run: |
+          msbuild src\GrammarPoliceAI\GrammarPoliceAI.csproj /m /t:Rebuild /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
+      - name: Upload compile-check assembly
+        uses: actions/upload-artifact@v4
+        with:
+          name: GrammarPoliceAI-compile-check
+          path: src/GrammarPoliceAI/bin/Release/GrammarPoliceAI.dll
+          if-no-files-found: error
