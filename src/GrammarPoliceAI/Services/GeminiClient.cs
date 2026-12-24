@@ -25,7 +25,7 @@ namespace GrammarPoliceAI.Services
             if (string.IsNullOrWhiteSpace(transcript)) return new DispatchIntent { Intent = "UNKNOWN", Message = "Transcripción vacía." };
             string prompt = "Eres un asistente de despacho policial para un videojuego LSPDFR. Interpreta esta frase y devuelve exclusivamente JSON con intent, unit, code y message. intent debe ser STATUS_REQUEST, REQUEST_BACKUP, CANCEL_BACKUP, PLATE_LOOKUP, ACCEPT_CALLOUT o UNKNOWN. No inventes datos. Frase: " + transcript;
             var body = new { contents = new[] { new { parts = new[] { new { text = prompt } } } }, generationConfig = new { temperature = 0.1, maxOutputTokens = 180 } };
-            string url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + Uri.EscapeDataString(_apiKey);
+            string url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent?key=" + Uri.EscapeDataString(_apiKey);
             using (var content = new StringContent(_json.Serialize(body), Encoding.UTF8, "application/json"))
             using (HttpResponseMessage response = await _http.PostAsync(url, content).ConfigureAwait(false))
             {
