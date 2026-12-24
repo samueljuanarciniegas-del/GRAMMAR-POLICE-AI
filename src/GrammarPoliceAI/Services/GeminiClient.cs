@@ -12,7 +12,12 @@ namespace GrammarPoliceAI.Services
         private readonly HttpClient _http = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
         private readonly string _apiKey;
         private readonly JavaScriptSerializer _json = new JavaScriptSerializer();
-        public GeminiClient(string apiKey) { _apiKey = apiKey ?? throw new ArgumentNullException("apiKey"); }
+
+        public GeminiClient(string apiKey)
+        {
+            if (string.IsNullOrWhiteSpace(apiKey)) throw new ArgumentException("Falta la clave de Gemini.", "apiKey");
+            _apiKey = apiKey.Trim();
+        }
 
         public async Task<DispatchIntent> InterpretAsync(string transcript)
         {
@@ -36,6 +41,7 @@ namespace GrammarPoliceAI.Services
                 return IntentValidator.IsAllowed(parsed) ? parsed : Unknown();
             }
         }
+
         private static DispatchIntent Unknown() { return new DispatchIntent { Intent = "UNKNOWN" }; }
         public void Dispose() { _http.Dispose(); }
     }
